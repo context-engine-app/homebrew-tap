@@ -1,0 +1,89 @@
+name: Homebrew
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - Formula/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homebrew-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: native-${{ matrix.architecture }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+          - runner: macos-15-intel
+            architecture: x86_64
+    steps:
+      - name: Check out the tap
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Verify the native runner
+        env:
+          EXPECTED_ARCHITECTURE: ${{ matrix.architecture }}
+        run: test "$(uname -m)" = "$EXPECTED_ARCHITECTURE"
+
+      - name: Register the checked-out tap
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: brew tap context-engine-app/tap "$GITHUB_WORKSPACE"
+
+      - name: Check formula style and metadata
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          brew style --formula context-engine-app/tap/context-engine
+          brew audit --strict --online context-engine-app/tap/context-engine
+
+      - name: Install and test the released payload
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          brew install --build-from-source context-engine-app/tap/context-engine
+          brew test context-engine-app/tap/context-engine
+
+      - name: Verify installed and archived payload bytes
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          archive="$(brew --cache --build-from-source context-engine-app/tap/context-engine)"
+          prefix="$(brew --prefix context-engine-app/tap/context-engine)"
+          extraction="$(mktemp -d)"
+          trap 'rm -rf -- "$extraction"' EXIT
+          tar -xzf "$archive" -C "$extraction"
+          cmp "$extraction/context-engine" "$prefix/bin/context-engine"
+
+      - name: Uninstall without deleting user data
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          prefix="$(brew --prefix context-engine-app/tap/context-engine)"
+          state_dir="$HOME/.context-engine"
+          sentinel="$state_dir/homebrew-uninstall-sentinel"
+          mkdir -p "$state_dir"
+          printf '%s\n' preserved >"$sentinel"
+          brew uninstall context-engine-app/tap/context-engine
+          if brew list --versions context-engine-app/tap/context-engine >/dev/null 2>&1; then
+            echo "context-engine remains installed after brew uninstall" >&2
+            exit 1
+          fi
+          test ! -e "$prefix/bin/context-engine"
+          test ! -d "$prefix"
+          test "$(cat "$sentinel")" = preserved
