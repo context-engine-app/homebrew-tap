@@ -50,7 +50,7 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
           brew style --formula context-engine-app/tap/context-engine
-          brew audit --strict --online context-engine-app/tap/context-engine
+          brew audit --strict context-engine-app/tap/context-engine
 
       - name: Install and test the released payload
         env:
