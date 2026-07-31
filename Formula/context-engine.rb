@@ -9,6 +9,7 @@ class ContextEngine < Formula
     sha256 "b149d93480f5ea5c726dbc16d67627ecde164b8dcd9a30f5af7aea272970be5c"
   else
     url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.1.0/context-engine-x86_64-apple-darwin.tar.gz"
+    version "0.1.0"
     sha256 "32d3c4a203f127277a668ad653c43083f62eeada02ee5842304eb48898ac39b5"
   end
 
