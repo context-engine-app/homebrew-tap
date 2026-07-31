@@ -1,18 +1,15 @@
 class ContextEngine < Formula
-  desc "Context Engine command-line interface"
+  desc "Semantic code intelligence for coding assistants"
   homepage "https://context-engine.app"
-  version "0.1.0"
   license :cannot_represent
   depends_on :macos
 
-  on_intel do
-    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.1.0/context-engine-x86_64-apple-darwin.tar.gz"
-    sha256 "32d3c4a203f127277a668ad653c43083f62eeada02ee5842304eb48898ac39b5"
-  end
-
-  on_arm do
+  if Hardware::CPU.arm?
     url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.1.0/context-engine-aarch64-apple-darwin.tar.gz"
     sha256 "b149d93480f5ea5c726dbc16d67627ecde164b8dcd9a30f5af7aea272970be5c"
+  else
+    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.1.0/context-engine-x86_64-apple-darwin.tar.gz"
+    sha256 "32d3c4a203f127277a668ad653c43083f62eeada02ee5842304eb48898ac39b5"
   end
 
   def install
