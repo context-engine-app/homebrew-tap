@@ -15,9 +15,11 @@ class ContextEngine < Formula
 
   def install
     bin.install "context-engine"
+    marker = '{"schema_version":1,"installation_method":"homebrew",' \
+             '"distribution_repository":"context-engine-app/context-engine-mcp"}'
     File.write(
       bin/"context-engine-installation.json",
-      '{"schema_version":1,"installation_method":"homebrew","distribution_repository":"context-engine-app/context-engine-mcp"}' + "\n",
+      marker + "\n",
     )
     (share/"doc"/"context-engine").install "LICENSE", "THIRD_PARTY_NOTICES.md", "README.txt"
   end
