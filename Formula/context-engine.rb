@@ -5,16 +5,20 @@ class ContextEngine < Formula
   depends_on :macos
 
   if Hardware::CPU.arm?
-    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.1.1/context-engine-aarch64-apple-darwin.tar.gz"
-    sha256 "beea073f9e05d9ad0908762ad78a8a4befb353534b02c9a383f191a416d9cb53"
+    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.2.0/context-engine-aarch64-apple-darwin.tar.gz"
+    sha256 "9bcd3eada8aa79893f0d5eff33c6f201520e61c734be88bb52bf5dbfa0c13589"
   else
-    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.1.1/context-engine-x86_64-apple-darwin.tar.gz"
-    version "0.1.1"
-    sha256 "de95c5c46fe916b83e30544a4034dab6ba0770d6efbe450011ca76d1f6f37782"
+    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.2.0/context-engine-x86_64-apple-darwin.tar.gz"
+    version "0.2.0"
+    sha256 "a460e2dd609e35c05fca93f24f0118f7fd13c53c2a9883f1502ed05adcb723f4"
   end
 
   def install
     bin.install "context-engine"
+    File.write(
+      bin/"context-engine-installation.json",
+      '{"schema_version":1,"installation_method":"homebrew","distribution_repository":"context-engine-app/context-engine-mcp"}' + "\n",
+    )
     (share/"doc"/"context-engine").install "LICENSE", "THIRD_PARTY_NOTICES.md", "README.txt"
   end
 
