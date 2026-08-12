@@ -5,12 +5,12 @@ class ContextEngine < Formula
   depends_on :macos
 
   if Hardware::CPU.arm?
-    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.2.0/context-engine-aarch64-apple-darwin.tar.gz"
-    sha256 "9bcd3eada8aa79893f0d5eff33c6f201520e61c734be88bb52bf5dbfa0c13589"
+    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.3.1/context-engine-aarch64-apple-darwin.tar.gz"
+    sha256 "419e92ee1557e719bffb20109b28f6e28af0b39ec17426133f636f921e146f61"
   else
-    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.2.0/context-engine-x86_64-apple-darwin.tar.gz"
-    version "0.2.0"
-    sha256 "a460e2dd609e35c05fca93f24f0118f7fd13c53c2a9883f1502ed05adcb723f4"
+    url "https://github.com/context-engine-app/context-engine-mcp/releases/download/v0.3.1/context-engine-x86_64-apple-darwin.tar.gz"
+    version "0.3.1"
+    sha256 "bf197d06669447328306526274e14028161de6088f60cb45311e5935787289d2"
   end
 
   def install
